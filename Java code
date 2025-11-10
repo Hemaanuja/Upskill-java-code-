@@ -1,0 +1,85 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class HospitalStayPredictionGUI extends JFrame implements ActionListener {
+
+    private JTextField ageField, diagField, treatField, severityField;
+    private JLabel resultLabel, explanationLabel;
+
+    public HospitalStayPredictionGUI() {
+        setTitle("Hospital Stay Duration Prediction");
+        setSize(420, 380);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        // Layout
+        setLayout(new GridLayout(8, 2, 10, 10));
+
+        // Input Labels and Fields
+        add(new JLabel("Patient Age:"));
+        ageField = new JTextField();
+        add(ageField);
+
+        add(new JLabel("Number of Diagnoses:"));
+        diagField = new JTextField();
+        add(diagField);
+
+        add(new JLabel("Number of Treatments:"));
+        treatField = new JTextField();
+        add(treatField);
+
+        add(new JLabel("Severity Level (1-5):"));
+        severityField = new JTextField();
+        add(severityField);
+
+        JButton predictButton = new JButton("Predict Stay Duration");
+        predictButton.addActionListener(this);
+        add(predictButton);
+
+        resultLabel = new JLabel("Prediction: ");
+        resultLabel.setFont(new Font("Arial", Font.BOLD, 14));
+        add(resultLabel);
+
+        explanationLabel = new JLabel("Explanation: ");
+        explanationLabel.setFont(new Font("Arial", Font.PLAIN, 13));
+        add(explanationLabel);
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        try {
+            int age = Integer.parseInt(ageField.getText());
+            int diagnoses = Integer.parseInt(diagField.getText());
+            int treatments = Integer.parseInt(treatField.getText());
+            int severity = Integer.parseInt(severityField.getText());
+
+            // Simple regression-like formula
+            double predictedDays = 1.2 * age + 3.5 * diagnoses + 2.8 * treatments + 5.6 * severity - 50.0;
+
+            if (predictedDays < 1) predictedDays = 1;
+
+            resultLabel.setText("Prediction: " + String.format("%.2f", predictedDays) + " days");
+
+            // Simple interpretability
+            if (severity > 3) {
+                explanationLabel.setText("Explanation: High severity increases stay duration.");
+            } else if (treatments > 5) {
+                explanationLabel.setText("Explanation: More treatments lead to longer stay.");
+            } else {
+                explanationLabel.setText("Explanation: Normal stay duration based on patient data.");
+            }
+
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Please enter valid numbers in all fields.", "Input Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            HospitalStayPredictionGUI frame = new HospitalStayPredictionGUI();
+            frame.setVisible(true);
+        });
+    }
+}
